@@ -1,0 +1,28 @@
+[Unit]
+Description=Echo Chamber Buster Telegram Bot
+After=network.target postgresql.service redis.service
+Wants=postgresql.service redis.service
+
+[Service]
+Type=simple
+User=echobot
+Group=echobot
+WorkingDirectory=/opt/echo-chamber-buster
+Environment="PATH=/opt/echo-chamber-buster/venv/bin"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=/opt/echo-chamber-buster/.env
+ExecStart=/opt/echo-chamber-buster/venv/bin/python -m src.main
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/echo-chamber-bot/bot.log
+StandardError=append:/var/log/echo-chamber-bot/error.log
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/echo-chamber-buster/logs
+
+[Install]
+WantedBy=multi-user.target
